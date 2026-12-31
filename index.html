@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QAZANBASS: кафе в Таразе, меню и заказ в WhatsApp</title>
+  <meta name="description" content="Кафе QAZANBASS в Таразе, Шостакович 8Б. Шашлык, плов, стейки, донер. Работаем круглосуточно. Соберите заказ на сайте и отправьте в WhatsApp.">
+  <meta property="og:title" content="QAZANBASS: кафе в Таразе">
+  <meta property="og:description" content="Шашлык, плов, стейки. Круглосуточно. Шостакович 8Б, Тараз.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#ee552a">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="menu.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#menu">К меню</a>
+
+  <header class="hero">
+    <div class="hero-photo"><img src="images/grill.jpg" fetchpriority="high" width="1400" height="788" alt="Шашлык на шампурах над углями"></div>
+    <div class="hero-panel">
+      <div class="hero-text">
+        <h1>Шашлык с углей. Круглосуточно.</h1>
+        <p class="lead">QAZANBASS, Тараз, Шостакович 8Б. Соберите заказ и отправьте в WhatsApp.</p>
+      </div>
+      <div class="hero-act">
+        <a class="btn btn-paper" id="start-order" href="#menu">Собрать заказ</a>
+        <a class="hero-phone" href="tel:+77715936700">+7 771 593 6700</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="wrap">
+        <h2 id="menu-title">Меню</h2>
+        <p class="menu-note">Цены в тенге. Нажмите на плюс у блюда, и оно попадёт в заказ.</p>
+        <div class="tabs" role="tablist" aria-label="Разделы меню" id="tabs"></div>
+        <div id="panels"></div>
+        <p class="fee" id="fee"></p>
+      </div>
+    </section>
+
+    <section class="contacts" id="contacts" aria-labelledby="contacts-title">
+      <div class="wrap contacts-grid">
+        <div>
+          <h2 id="contacts-title">Контакты</h2>
+          <dl class="facts">
+            <div><dt>Адрес</dt><dd>Тараз, Шостакович 8Б</dd></div>
+            <div><dt>Часы работы</dt><dd>Круглосуточно</dd></div>
+            <div><dt>Телефон и WhatsApp</dt><dd><a href="tel:+77715936700">+7 771 593 6700</a></dd></div>
+            <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/qazanbass_cafe/" rel="noopener" target="_blank">@qazanbass_cafe</a></dd></div>
+          </dl>
+          <div class="contact-btns">
+            <a class="btn btn-ember" href="https://wa.me/77715936700" rel="noopener" target="_blank">Написать в WhatsApp</a>
+            <a class="btn btn-line" href="https://www.google.com/maps/search/?api=1&amp;query=%D0%A2%D0%B0%D1%80%D0%B0%D0%B7%2C%20%D0%A8%D0%BE%D1%81%D1%82%D0%B0%D0%BA%D0%BE%D0%B2%D0%B8%D1%87%208%D0%91" rel="noopener" target="_blank">Открыть на карте</a>
+          </div>
+        </div>
+        <figure class="contacts-photo">
+          <img src="images/plov.jpg" width="1254" height="1254" alt="Плов с мясом и чесноком на узорчатом блюде" loading="lazy">
+          <figcaption>Фото созданы нейросетью и показывают блюда, а не наш зал.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap">QAZANBASS, Тараз, Шостакович 8Б. Круглосуточно.</div></footer>
+
+  <div class="cartbar" id="cartbar" hidden>
+    <button class="btn btn-ember" id="open-cart" type="button"><span id="cartbar-label"></span></button>
+  </div>
+
+  <dialog class="cart" id="cart" aria-labelledby="cart-title">
+    <form method="dialog" class="cart-head">
+      <h2 id="cart-title">Ваш заказ</h2>
+      <button class="icon-btn" aria-label="Закрыть заказ" id="close-cart"></button>
+    </form>
+    <div id="cart-empty" class="cart-empty">В заказе пока ничего нет. Добавьте блюда из меню.</div>
+    <ul class="cart-list" id="cart-list"></ul>
+    <div class="cart-sum" id="cart-sum"></div>
+    <label class="field">Комментарий к заказу
+      <textarea id="comment" rows="2" placeholder="Например: без лука, на вынос"></textarea>
+    </label>
+    <p class="cart-hint">К сумме блюд добавляется обслуживание 10%, как в меню кафе. Заказ подтверждаем в WhatsApp.</p>
+    <a class="btn btn-ember btn-full" id="send" href="#" rel="noopener" target="_blank">Отправить в WhatsApp</a>
+    <button class="btn-text" type="button" id="clear-cart">Очистить заказ</button>
+  </dialog>
+</body>
+</html>
