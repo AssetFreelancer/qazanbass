@@ -182,6 +182,21 @@
 
   function mode() { return form.elements.mode.value; }
 
+  // Непарные суррогаты (битые символы из вставленного текста) ломают encodeURIComponent: заменяем на «�»
+  function clean(str) {
+    var out = '';
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF) {
+        var d = str.charCodeAt(i + 1);
+        if (d >= 0xDC00 && d <= 0xDFFF) { out += str.charAt(i) + str.charAt(i + 1); i++; }
+        else out += '\uFFFD';
+      } else if (c >= 0xDC00 && c <= 0xDFFF) out += '\uFFFD';
+      else out += str.charAt(i);
+    }
+    return out;
+  }
+
   function message() {
     var lines = ['Новый заказ с сайта ' + SITE.name + ':'];
     var n = 0;
@@ -199,7 +214,7 @@
     if (mode() === 'delivery') lines.push('Адрес: ' + addrInput.value.trim());
     var c = comment.value.trim();
     if (c) lines.push('Комментарий: ' + c);
-    return lines.join('\n');
+    return clean(lines.join('\n'));
   }
 
   function setError(id, text) { document.getElementById(id).textContent = text; }
@@ -210,24 +225,35 @@
     if (!totals().count) { setError('err-cart', 'Корзина пуста. Добавьте блюда из меню.'); return false; }
     if (!nameInput.value.trim()) { setError('err-name', 'Напишите, как вас зовут.'); nameInput.focus(); return false; }
     if (mode() === 'delivery' && !addrInput.value.trim()) { setError('err-address', 'Для доставки нужен адрес.'); addrInput.focus(); return false; }
+    // В Telegram одно сообщение не длиннее 4096 знаков
+    if (message().length > 3900) { setError('err-cart', 'Заказ слишком длинный для одного сообщения. Уберите часть блюд или отправьте заказ двумя частями.'); return false; }
     return true;
   }
 
+  // Ссылки длиннее ~8000 знаков серверы могут отвергнуть: для больших заказов предлагаем копирование
+  var MAX_LINK = 7500;
   function openLink(url) {
+    if (url.length > MAX_LINK) {
+      setError('err-cart', 'Заказ большой, ссылка в мессенджер может не открыться. Нажмите «Скопировать заказ» и вставьте его в чат.');
+      return false;
+    }
     var w = window.open(url, '_blank', 'noopener');
     if (!w) window.location.href = url;
+    return true;
   }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!validate()) return;
-    openLink('https://t.me/' + SITE.telegram + '?text=' + encodeURIComponent(message()));
-    statusEl.textContent = 'Нажмите «Отправить» в Telegram. Пока вы этого не сделали, заказ не отправлен.';
+    if (openLink('https://t.me/' + SITE.telegram + '?text=' + encodeURIComponent(message()))) {
+      statusEl.textContent = 'Нажмите «Отправить» в Telegram. Пока вы этого не сделали, заказ не отправлен.';
+    }
   });
   document.getElementById('order-wa').addEventListener('click', function () {
     if (!validate()) return;
-    openLink('https://wa.me/' + SITE.whatsapp + '?text=' + encodeURIComponent(message()));
-    statusEl.textContent = 'Нажмите «Отправить» в WhatsApp. Пока вы этого не сделали, заказ не отправлен.';
+    if (openLink('https://wa.me/' + SITE.whatsapp + '?text=' + encodeURIComponent(message()))) {
+      statusEl.textContent = 'Нажмите «Отправить» в WhatsApp. Пока вы этого не сделали, заказ не отправлен.';
+    }
   });
   document.getElementById('copy-order').addEventListener('click', function () {
     if (!validate()) return;
@@ -290,6 +316,9 @@
 
   function updateTotals() {
     var t = totals();
+    // Любое изменение корзины делает прежние подсказки и статусы неактуальными
+    document.getElementById('err-cart').textContent = '';
+    document.getElementById('status').textContent = '';
     bar.hidden = t.count === 0;
     var lines = Object.keys(cart).length;
     barLabel.textContent = lines + '\u00a0' + plural(lines, 'позиция', 'позиции', 'позиций') + ', ' + fmt(t.total);

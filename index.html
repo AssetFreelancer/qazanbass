@@ -87,7 +87,7 @@
     <div class="cart-sum" id="cart-sum"></div>
     <form class="checkout" id="checkout" novalidate>
       <label class="field" for="cust-name">Имя
-        <input id="cust-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name">
+        <input id="cust-name" name="name" type="text" maxlength="60" autocomplete="name" required aria-describedby="err-name">
         <span class="field-error" id="err-name" role="alert"></span>
       </label>
       <fieldset class="radios">
@@ -96,11 +96,11 @@
         <label><input type="radio" name="mode" value="delivery"> Доставка</label>
       </fieldset>
       <label class="field" for="cust-address" id="address-field" hidden>Адрес доставки
-        <input id="cust-address" name="address" type="text" autocomplete="street-address" aria-describedby="err-address">
+        <input id="cust-address" name="address" type="text" maxlength="200" autocomplete="street-address" aria-describedby="err-address">
         <span class="field-error" id="err-address" role="alert"></span>
       </label>
       <label class="field" for="comment">Комментарий к заказу
-        <textarea id="comment" rows="2" placeholder="Например: без лука"></textarea>
+        <textarea id="comment" rows="2" maxlength="500" placeholder="Например: без лука"></textarea>
       </label>
       <p class="cart-hint">К сумме блюд добавляется обслуживание 10%, как в меню кафе. Заказ подтверждаем в чате.</p>
       <p class="field-error" id="err-cart" role="alert"></p>
