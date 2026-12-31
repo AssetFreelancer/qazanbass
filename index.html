@@ -73,13 +73,14 @@
   <footer class="foot"><div class="wrap">QAZANBASS, Тараз, Шостакович 8Б. Круглосуточно.</div></footer>
 
   <div class="cartbar" id="cartbar" hidden>
-    <button class="btn btn-ember" id="open-cart" type="button"><span id="cartbar-label"></span></button>
+    <span class="cartbar-info" id="cartbar-label"></span>
+    <button class="btn btn-ember" id="open-cart" type="button">Корзина</button>
   </div>
 
   <dialog class="cart" id="cart" aria-labelledby="cart-title">
     <form method="dialog" class="cart-head">
-      <h2 id="cart-title">Ваш заказ</h2>
-      <button class="icon-btn" aria-label="Закрыть заказ" id="close-cart"></button>
+      <h2 id="cart-title">Корзина</h2>
+      <button class="icon-btn" aria-label="Закрыть корзину" id="close-cart"></button>
     </form>
     <div id="cart-empty" class="cart-empty">В заказе пока ничего нет. Добавьте блюда из меню.</div>
     <ul class="cart-list" id="cart-list"></ul>

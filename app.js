@@ -6,6 +6,7 @@
   var ICONS = {
     plus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     minus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
+    trash: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
     close: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
   };
 
@@ -31,8 +32,15 @@
   function load() {
     try {
       var raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      Object.keys(raw).forEach(function (k) { if (catalog[k] && raw[k] > 0) cart[k] = raw[k]; });
-    } catch (e) {}
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('bad cart');
+      Object.keys(raw).forEach(function (k) {
+        var q = raw[k];
+        if (Object.prototype.hasOwnProperty.call(catalog, k) && typeof q === 'number' && isFinite(q) && Math.floor(q) === q && q > 0 && q <= 50) cart[k] = q;
+      });
+    } catch (e) {
+      cart = {};
+      try { localStorage.removeItem(KEY); } catch (e2) {}
+    }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
 
@@ -195,6 +203,10 @@
       plus.addEventListener('click', function () { change(k, 1); });
       s.appendChild(minus); s.appendChild(el('output', null, String(cart[k]))); s.appendChild(plus);
       li.appendChild(s);
+      var del = el('button', 'step del'); del.type = 'button'; del.innerHTML = ICONS.trash;
+      del.setAttribute('aria-label', 'Удалить из заказа: ' + catalog[k].name);
+      del.addEventListener('click', function () { change(k, -cart[k]); });
+      li.appendChild(del);
       list.appendChild(li);
     });
     var fee = Math.round(t.total * SITE.serviceFeePercent / 100);
@@ -215,7 +227,8 @@
   function updateTotals() {
     var t = totals();
     bar.hidden = t.count === 0;
-    barLabel.textContent = 'Заказ: ' + t.count + '\u00a0' + plural(t.count, 'порция', 'порции', 'порций') + ', ' + fmt(t.total) + '. Открыть';
+    var lines = Object.keys(cart).length;
+    barLabel.textContent = lines + '\u00a0' + plural(lines, 'позиция', 'позиции', 'позиций') + ', ' + fmt(t.total);
     if (dlg.open) { renderCart(); if (!t.count) { /* остаёмся в окне, показываем пустое состояние */ } }
   }
 

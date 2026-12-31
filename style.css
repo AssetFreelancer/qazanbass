@@ -97,16 +97,19 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 /* Панель и окно заказа */
 .cartbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom)); background: var(--ink); }
 .cartbar[hidden] { display: none; }
-.cartbar .btn { width: 100%; }
+.cartbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cartbar-info { color: var(--paper); font-weight: 600; }
+.cartbar .btn { flex: none; padding: 0 28px; }
 dialog.cart { width: min(560px, 100vw); max-height: 100svh; margin: auto 0 0; padding: 20px var(--pad) 24px; border: 0; background: var(--paper); color: var(--ink); }
 dialog.cart::backdrop { background: rgba(27, 20, 17, .6); }
 .cart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .cart-head h2 { font-size: 36px; font-weight: 700; }
 .cart-empty { color: var(--muted); padding: 12px 0; }
 .cart-list { list-style: none; margin: 0; padding: 0; }
-.cart-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cart-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 6px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .cart-list .line-sum { grid-column: 1; color: var(--muted); font-size: 14px; }
 .cart-list .stepper { grid-column: 2; grid-row: 1 / 3; }
+.cart-list .del { grid-column: 3; grid-row: 1 / 3; }
 .cart-sum { margin: 16px 0; display: grid; gap: 4px; }
 .cart-sum div { display: flex; justify-content: space-between; }
 .cart-sum .total { font: 700 24px/1.2 var(--font-display); color: var(--red-text); }
