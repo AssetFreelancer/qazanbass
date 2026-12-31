@@ -10,6 +10,7 @@ window.SITE = {
   address: "Шостакович 8Б",
   hours: "Круглосуточно",
   whatsapp: "77715936700",
+  telegram: "assetfreelancer",
   phoneText: "+7 771 593 6700",
   instagram: "qazanbass_cafe",
   serviceFeePercent: 10

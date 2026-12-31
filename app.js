@@ -165,7 +165,6 @@
   var list = document.getElementById('cart-list');
   var empty = document.getElementById('cart-empty');
   var sum = document.getElementById('cart-sum');
-  var send = document.getElementById('send');
   var comment = document.getElementById('comment');
   document.getElementById('close-cart').innerHTML = ICONS.close;
 
@@ -175,17 +174,85 @@
     return { count: count, total: total };
   }
 
+  var form = document.getElementById('checkout');
+  var nameInput = document.getElementById('cust-name');
+  var addrInput = document.getElementById('cust-address');
+  var addrField = document.getElementById('address-field');
+  var statusEl = document.getElementById('status');
+
+  function mode() { return form.elements.mode.value; }
+
   function message() {
-    var lines = ['Здравствуйте! Хочу заказать в ' + SITE.name + ':'];
+    var lines = ['Новый заказ с сайта ' + SITE.name + ':'];
+    var n = 0;
     Object.keys(cart).forEach(function (k) {
-      lines.push('- ' + catalog[k].name + ' x' + cart[k] + ' = ' + fmt(cart[k] * catalog[k].price));
+      n++;
+      lines.push(n + '. ' + catalog[k].name + ', ' + cart[k] + ' шт. × ' + fmt(catalog[k].price) + ' = ' + fmt(cart[k] * catalog[k].price));
     });
     var t = totals();
-    lines.push('Сумма блюд: ' + fmt(t.total) + ' (плюс обслуживание ' + SITE.serviceFeePercent + '%).');
+    var fee = Math.round(t.total * SITE.serviceFeePercent / 100);
+    lines.push('Сумма блюд: ' + fmt(t.total));
+    lines.push('Обслуживание ' + SITE.serviceFeePercent + '%: ' + fmt(fee));
+    lines.push('Итого: ' + fmt(t.total + fee));
+    lines.push('Имя: ' + nameInput.value.trim());
+    lines.push('Получение: ' + (mode() === 'delivery' ? 'доставка' : 'самовывоз'));
+    if (mode() === 'delivery') lines.push('Адрес: ' + addrInput.value.trim());
     var c = comment.value.trim();
     if (c) lines.push('Комментарий: ' + c);
     return lines.join('\n');
   }
+
+  function setError(id, text) { document.getElementById(id).textContent = text; }
+
+  // Проверка полей. Возвращает true, если заказ можно отправлять.
+  function validate() {
+    setError('err-cart', ''); setError('err-name', ''); setError('err-address', ''); statusEl.textContent = '';
+    if (!totals().count) { setError('err-cart', 'Корзина пуста. Добавьте блюда из меню.'); return false; }
+    if (!nameInput.value.trim()) { setError('err-name', 'Напишите, как вас зовут.'); nameInput.focus(); return false; }
+    if (mode() === 'delivery' && !addrInput.value.trim()) { setError('err-address', 'Для доставки нужен адрес.'); addrInput.focus(); return false; }
+    return true;
+  }
+
+  function openLink(url) {
+    var w = window.open(url, '_blank', 'noopener');
+    if (!w) window.location.href = url;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!validate()) return;
+    openLink('https://t.me/' + SITE.telegram + '?text=' + encodeURIComponent(message()));
+    statusEl.textContent = 'Нажмите «Отправить» в Telegram. Пока вы этого не сделали, заказ не отправлен.';
+  });
+  document.getElementById('order-wa').addEventListener('click', function () {
+    if (!validate()) return;
+    openLink('https://wa.me/' + SITE.whatsapp + '?text=' + encodeURIComponent(message()));
+    statusEl.textContent = 'Нажмите «Отправить» в WhatsApp. Пока вы этого не сделали, заказ не отправлен.';
+  });
+  document.getElementById('copy-order').addEventListener('click', function () {
+    if (!validate()) return;
+    var text = message();
+    function done() { statusEl.textContent = 'Заказ скопирован. Вставьте его в чат с нами и нажмите «Отправить».'; }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      if (ok) done(); else statusEl.textContent = 'Не удалось скопировать. Выделите текст заказа вручную.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'mode') {
+      var d = mode() === 'delivery';
+      addrField.hidden = !d;
+      addrInput.required = d;
+      setError('err-address', '');
+    }
+  });
+  nameInput.addEventListener('input', function () { setError('err-name', ''); });
 
   function renderCart() {
     var t = totals();
@@ -219,9 +286,6 @@
       sum.appendChild(tot);
     }
     empty.hidden = t.count > 0;
-    send.classList.toggle('disabled', !t.count);
-    send.setAttribute('aria-disabled', t.count ? 'false' : 'true');
-    send.href = t.count ? 'https://wa.me/' + SITE.whatsapp + '?text=' + encodeURIComponent(message()) : '#';
   }
 
   function updateTotals() {
@@ -233,8 +297,6 @@
   }
 
   document.getElementById('open-cart').addEventListener('click', function () { renderCart(); dlg.showModal(); });
-  comment.addEventListener('input', renderCart);
-  send.addEventListener('click', function (e) { if (!totals().count) e.preventDefault(); });
   document.getElementById('clear-cart').addEventListener('click', function () {
     Object.keys(cart).forEach(function (k) { delete cart[k]; updateControl(k); });
     save(); updateTotals();

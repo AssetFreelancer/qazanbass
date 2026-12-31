@@ -114,7 +114,21 @@ dialog.cart::backdrop { background: rgba(27, 20, 17, .6); }
 .cart-sum div { display: flex; justify-content: space-between; }
 .cart-sum .total { font: 700 24px/1.2 var(--font-display); color: var(--red-text); }
 .field { display: grid; gap: 6px; font-weight: 600; margin-bottom: 12px; }
-.field textarea { font: 400 17px/1.4 var(--font-body); padding: 10px 12px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; resize: vertical; }
+.field input, .field textarea { font: 400 17px/1.4 var(--font-body); padding: 10px 12px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; resize: vertical; }
+.radios { border: 0; margin: 0 0 12px; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.radios legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.radios label { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 4px; cursor: pointer; font-weight: 600; }
+.radios label:has(input:checked) { background: var(--ink); color: var(--paper); }
+.radios input { accent-color: var(--ember); width: 20px; height: 20px; }
+.field input { min-height: 48px; }
+.field[hidden] { display: none; }
+.field-error { color: var(--red-text); font-weight: 600; font-size: 15px; margin: 0; min-height: 0; }
+.field-error:empty { display: none; }
+.btn-outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); padding: 0 16px; }
+.btn-outline:hover { background: var(--ink); color: var(--paper); }
+.more-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+.status { margin: 12px 0 0; font-weight: 600; min-height: 0; }
+.status:empty { display: none; }
 .cart-hint { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
 .btn.disabled { opacity: .45; pointer-events: none; }
 
@@ -130,6 +144,7 @@ dialog.cart::backdrop { background: rgba(27, 20, 17, .6); }
   .contact-btns { grid-template-columns: auto auto; justify-content: start; }
   .cartbar { left: auto; right: 24px; bottom: 24px; width: 360px; padding: 12px; border-radius: 6px; }
   dialog.cart { margin: auto; max-height: 90svh; border-radius: 6px; }
+  .more-actions { grid-template-columns: 1fr 1fr; }
   .foot { padding-bottom: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

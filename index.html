@@ -85,12 +85,33 @@
     <div id="cart-empty" class="cart-empty">В заказе пока ничего нет. Добавьте блюда из меню.</div>
     <ul class="cart-list" id="cart-list"></ul>
     <div class="cart-sum" id="cart-sum"></div>
-    <label class="field">Комментарий к заказу
-      <textarea id="comment" rows="2" placeholder="Например: без лука, на вынос"></textarea>
-    </label>
-    <p class="cart-hint">К сумме блюд добавляется обслуживание 10%, как в меню кафе. Заказ подтверждаем в WhatsApp.</p>
-    <a class="btn btn-ember btn-full" id="send" href="#" rel="noopener" target="_blank">Отправить в WhatsApp</a>
-    <button class="btn-text" type="button" id="clear-cart">Очистить заказ</button>
+    <form class="checkout" id="checkout" novalidate>
+      <label class="field" for="cust-name">Имя
+        <input id="cust-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name">
+        <span class="field-error" id="err-name" role="alert"></span>
+      </label>
+      <fieldset class="radios">
+        <legend>Как получить заказ</legend>
+        <label><input type="radio" name="mode" value="pickup" checked> Самовывоз</label>
+        <label><input type="radio" name="mode" value="delivery"> Доставка</label>
+      </fieldset>
+      <label class="field" for="cust-address" id="address-field" hidden>Адрес доставки
+        <input id="cust-address" name="address" type="text" autocomplete="street-address" aria-describedby="err-address">
+        <span class="field-error" id="err-address" role="alert"></span>
+      </label>
+      <label class="field" for="comment">Комментарий к заказу
+        <textarea id="comment" rows="2" placeholder="Например: без лука"></textarea>
+      </label>
+      <p class="cart-hint">К сумме блюд добавляется обслуживание 10%, как в меню кафе. Заказ подтверждаем в чате.</p>
+      <p class="field-error" id="err-cart" role="alert"></p>
+      <button class="btn btn-ember btn-full" id="order-tg" type="submit">Заказать</button>
+      <div class="more-actions">
+        <button class="btn btn-outline" id="order-wa" type="button">Отправить в WhatsApp</button>
+        <button class="btn btn-outline" id="copy-order" type="button">Скопировать заказ</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <button class="btn-text" type="button" id="clear-cart">Очистить корзину</button>
+    </form>
   </dialog>
 </body>
 </html>
